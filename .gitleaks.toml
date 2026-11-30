@@ -1,0 +1,71 @@
+title = "Gitleaks Config"
+
+[extend]
+# Inherit all default gitleaks rules
+useDefault = true
+
+# ---------------------------------------------------------------------------
+# Custom rules
+# ---------------------------------------------------------------------------
+
+[[rules]]
+id = "harness-api-key"
+description = "Harness Personal Access Token / Service Account Token"
+regex = '''pat\.[A-Za-z0-9_-]{22}\.[a-f0-9]{24}\.[A-Za-z0-9]{20}'''
+keywords = ["pat."]
+tags = ["harness", "api-key"]
+
+[[rules]]
+id = "generic-secret-assignment"
+description = "Generic hardcoded secret assignment"
+regex = '''(?i)(secret|password|passwd|pwd|api[_-]?key|token)\s*[:=]\s*["'][A-Za-z0-9/+_\-=]{16,}["']'''
+keywords = ["secret", "password", "passwd", "pwd", "apikey", "api_key", "api-key", "token"]
+entropy = 3.5
+tags = ["generic"]
+
+[[rules]]
+id = "private-key-block"
+description = "Private key material"
+regex = '''-----BEGIN (RSA |EC |DSA |OPENSSH |PGP )?PRIVATE KEY( BLOCK)?-----'''
+keywords = ["private key"]
+tags = ["key"]
+
+# ---------------------------------------------------------------------------
+# Global allowlist
+# ---------------------------------------------------------------------------
+
+[allowlist]
+description = "Global allowlist"
+
+paths = [
+  '''(.*?)(jpg|jpeg|png|gif|svg|ico|woff2?|ttf|eot|pdf|zip|tar|gz)$''',
+  '''(^|/)node_modules/''',
+  '''(^|/)vendor/''',
+  '''(^|/)dist/''',
+  '''(^|/)build/''',
+  '''(^|/)\.git/''',
+  '''(^|/)package-lock\.json$''',
+  '''(^|/)yarn\.lock$''',
+  '''(^|/)pnpm-lock\.yaml$''',
+  '''(^|/)go\.sum$''',
+  '''\.gitleaks\.toml$''',
+]
+
+regexes = [
+  # Harness expression / secret references (not real secrets)
+  '''<\+secrets\.getValue\([^)]*\)>''',
+  '''<\+(pipeline|stage|step|variable|env|infra|service)\.[A-Za-z0-9_.\[\]"'-]+>''',
+  # Obvious placeholders
+  '''(?i)(your|my)[_-]?(api[_-]?key|token|secret|password)''',
+  '''(?i)<(api[_-]?key|token|secret|password)>''',
+  '''(?i)(example|changeme|placeholder|dummy|redacted|xxxxx+)''',
+]
+
+stopwords = [
+  "example",
+  "sample",
+  "placeholder",
+  "changeme",
+  "dummy",
+  "redacted",
+]
